@@ -49,7 +49,14 @@ struct SWOrderView: View {
                     .padding(.vertical)
             }
             #else
-            contentView
+            // Keep the button on screen: the cup area shrinks first, and the page
+            // scrolls only when the screen is still too short
+            ViewThatFits(in: .vertical) {
+                contentView
+                ScrollView {
+                    contentView
+                }
+            }
             #endif
         }
     }
@@ -66,6 +73,7 @@ struct SWOrderView: View {
     private var contentView: some View {
         VStack(spacing: 30) {
             cupsSection
+                .layoutPriority(1)
             quantityControl
             selectorsSection
             Spacer()
@@ -82,7 +90,7 @@ struct SWOrderView: View {
         #if os(macOS)
         .frame(height: 280)
         #else
-        .frame(height: 500)
+        .frame(minHeight: 320, idealHeight: 320, maxHeight: 500)
         #endif
         .animation(.spring(), value: qty)
     }
